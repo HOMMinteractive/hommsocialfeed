@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres
 to [Semantic Versioning](http://semver.org/).
 
+## 3.1.0 - 2026-11-30
+
+- Refresh the Blitz cache of the pages that show changed or new posts after an update (only if Blitz is installed), so a full `blitz/cache/refresh` cron job is no longer needed
+
 ## 3.0.2 - 2026-11-30
 
 - Skip saving unchanged posts during the update, so cache plugins like Blitz no longer refresh all pages on every run

@@ -60,6 +60,7 @@ class SocialFeedService extends Component
         $posts = json_decode($response->getBody())->posts->items; // TODO: extend the Guzzle ResponseInterface
 
         $errors = [];
+        $savedIds = [];
         $socialFeeds = [];
         foreach (SocialFeed::find()->status(null)->where(['feedId' => array_column($posts, 'id')])->all() as $existing) {
             $socialFeeds[$existing->feedId] = $existing;
@@ -93,7 +94,11 @@ class SocialFeedService extends Component
                 Craft::error($errors[$socialFeed->id]);
                 continue;
             }
+
+            $savedIds[] = $socialFeed->id;
         }
+
+        $this->refreshBlitz($savedIds);
 
         if (!empty($errors)) {
             return $errors;
@@ -134,5 +139,24 @@ class SocialFeedService extends Component
         }
 
         return (string)$value;
+    }
+
+    /**
+     * Refreshes the Blitz cache of the pages that show the given posts.
+     *
+     * Blitz does not notice these saves (the posts are set as plain properties, not as dirty attributes), so a full
+     * `blitz/cache/refresh` cron job was needed. Refreshing only the changed posts is enough and does nothing when the
+     * update changed nothing.
+     *
+     * @param int[] $elementIds
+     */
+    private function refreshBlitz(array $elementIds): void
+    {
+        $blitz = \putyourlightson\blitz\Blitz::class;
+        if (empty($elementIds) || !class_exists($blitz) || $blitz::$plugin === null) {
+            return;
+        }
+
+        $blitz::$plugin->refreshCache->addElementIds(SocialFeed::class, $elementIds);
     }
 }
